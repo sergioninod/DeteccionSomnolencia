@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Inteligente de Detección de Somnolencia</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fa-solid fa-eye"></i> Detección de Somnolencia</h1>
+            <p>Monitoreo inteligente en tiempo real para tu seguridad al volante o en el trabajo.</p>
+        </header>
+
+        <main>
+            <div class="video-container">
+                <div id="webcam-container">
+                    <div id="webcam-placeholder">
+                        <i class="fa-solid fa-camera"></i>
+                        <p>La cámara está apagada</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="start-btn" onclick="init()">
+                    <i class="fa-solid fa-power-off"></i> Iniciar Sistema
+                </button>
+            </div>
+
+            <div id="status-container" class="status-container hidden">
+                <div id="status-icon" class="status-icon"></div>
+                <div id="status-message" class="status-message">Esperando detección...</div>
+            </div>
+
+            <div id="label-container" class="label-container">
+                <!-- Probabilities will be displayed here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- TensorFlow.js and Teachable Machine Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <!-- Custom Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
