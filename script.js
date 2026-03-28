@@ -10,6 +10,9 @@ let lfo;
 let gainNode;
 
 // Start the application
+let lastAlertTime = 0;
+const ALERT_COOLDOWN = 60000; // 60 segundos de espera entre emails para evitar enviar correos repetidos por segundo
+
 async function init() {
     const startBtn = document.getElementById("start-btn");
     startBtn.disabled = true;
@@ -139,6 +142,10 @@ function setAlertState(isAlert) {
     const message = document.getElementById("status-message");
 
     if (isAlert) {
+        if (!isPlayingAlert) {
+            sendFormspreeAlert(); // Enviar correo en el cambio hacia Estado de Alarma
+        }
+        
         container.className = "status-container active state-alert";
         icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
         message.innerText = "¡CUIDADO, SOMNOLENCIA DETECTADA!";
@@ -149,6 +156,40 @@ function setAlertState(isAlert) {
         message.innerText = "Estado Normal: Ojos Abiertos";
         stopAlertSound();
     }
+}
+
+// Function to send the alert to Formspree endpoint
+function sendFormspreeAlert() {
+    const now = Date.now();
+    // Validar si ha pasado el tiempo de gracia (1 minuto) desde el último email
+    if (now - lastAlertTime < ALERT_COOLDOWN) {
+        return; 
+    }
+    
+    lastAlertTime = now;
+    
+    // Preparar el cuerpo de la petición
+    const formData = new FormData();
+    formData.append("Asunto", "🚨 Alerta Crítica: Somnolencia Detectada");
+    formData.append("Mensaje", "El sistema ha detectado signos continuos de somnolencia (ojos cerrados) en el conductor activo. Alarma ejecutada.");
+    formData.append("Fecha_y_Hora", new Date().toLocaleString());
+
+    // Petición al endpoint HTTP
+    fetch("https://formspree.io/f/xzdkdrak", {
+        method: "POST",
+        body: formData,
+        headers: {
+            'Accept': 'application/json'
+        }
+    }).then(response => {
+        if(response.ok) {
+            console.log("Notificación de somnolencia enviada exitosamente a través de Formspree.");
+        } else {
+            console.error("Error al enviar la alerta a Formspree.");
+        }
+    }).catch(error => {
+        console.error("Fallo la petición a Formspree:", error);
+    });
 }
 
 // Run predictions
